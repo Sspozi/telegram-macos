@@ -46,7 +46,7 @@ final class ClientApp {
         events = try ClientEvents(strings, folder: folder)
         skins = ClientSkins(assets: assets, root: URL(fileURLWithPath: options.root), explicit: options.skin)
         session = try ClientSession(root: options.root, testing: !options.production, version: Self.version, device: "Portable client", online: !options.sample,
-                                    present: options.sample ? nil : self.presence.changes)
+                                    present: options.sample ? nil : self.presence.changes, secrets: options.sample ? nil : ClientServices.secrets)
         let theme = ClientTheme(explicit: options.rest.contains("--theme") ? try settings("client.window").resolvedTheme(mockTheme: nil) : nil, application: Platform.current.application) {
             Screen.theme = $0
             loom_host_redraw()
