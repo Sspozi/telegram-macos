@@ -108,6 +108,35 @@ enum ClientSample {
         let info = StickerPackCollectionInfo(id: pack, flags: [], accessHash: 0, title: "Emoji", shortName: "emoji", thumbnail: nil, thumbnailFileId: nil, immediateThumbnailData: nil, hash: 1, count: 1)
         let item = StickerPackItem(index: ItemCollectionItemIndex(index: 0, id: thumbsUp), file: sticker(thumbsUp, Namespaces.Media.CloudFile, .Sticker(displayText: "👍", packReference: nil, maskData: nil)), indexKeys: [MemoryBuffer(data: Data("👍".utf8))])
         transaction.replaceItemCollections(namespace: pack.namespace, itemCollections: [(pack, info, [item])])
+        stock(transaction)
+    }
+
+    private static func stock(_ transaction: Transaction) {
+        let looks: [(file: Int64, type: String, emoji: String)] = [(emoji + 1, "application/x-tgsticker", "🦆"), (thumbsUp, "application/x-tgsticker", "👍"), (emoji, "application/x-tgsticker", "💎"), (emoji + 2, "video/webm", "🎬")]
+        func pack(_ number: Int64, _ title: String, _ count: Int, _ space: ItemCollectionId.Namespace, _ attribute: (String, StickerPackReference) -> TelegramMediaFileAttribute) -> (ItemCollectionId, ItemCollectionInfo, [ItemCollectionItem]) {
+            let id = ItemCollectionId(namespace: space, id: number), reference = StickerPackReference.id(id: number, accessHash: 0)
+            let info = StickerPackCollectionInfo(id: id, flags: [], accessHash: 0, title: title, shortName: "sample\(number)", thumbnail: nil, thumbnailFileId: nil, immediateThumbnailData: nil, hash: 1, count: Int32(count))
+            let items = (0 ..< count).map { index -> ItemCollectionItem in
+                let look = looks[(index + Int(number)) % looks.count], key = number * 1000 + Int64(index)
+                let media = file(key, look.type, space: Namespaces.Media.CloudFile, resource: look.file, [.FileName(fileName: "sticker"), attribute(look.emoji, reference), .ImageSize(size: PixelDimensions(width: 512, height: 512))])
+                return StickerPackItem(index: ItemCollectionItemIndex(index: Int32(index), id: key), file: media, indexKeys: [MemoryBuffer(data: Data(look.emoji.utf8))])
+            }
+            return (id, info, items)
+        }
+        let stickers = [("Pond Life", 24), ("Good Job", 17), ("Gems", 31), ("Moving Pictures", 9)].enumerated().map { index, pair in
+            pack(Int64(21 + index), pair.0, pair.1, Namespaces.ItemCollection.CloudStickerPacks) { .Sticker(displayText: $0, packReference: $1, maskData: nil) }
+        }
+        let emojis = pack(31, "Little Things", 12, Namespaces.ItemCollection.CloudEmojiPacks) { .CustomEmoji(isPremium: false, isSingleColor: false, alt: $0, packReference: $1) }
+        transaction.replaceItemCollections(namespace: Namespaces.ItemCollection.CloudStickerPacks, itemCollections: stickers)
+        transaction.replaceItemCollections(namespace: Namespaces.ItemCollection.CloudEmojiPacks, itemCollections: [emojis])
+        let files = stickers.flatMap(\.2).compactMap { ($0 as? StickerPackItem)?.file._parse() }
+        func recents(_ files: [TelegramMediaFile]) -> [OrderedItemListEntry] { files.compactMap { file in CodableEntry(RecentMediaItem(file)).map { OrderedItemListEntry(id: RecentMediaItemId(file.fileId).rawValue, contents: $0) } } }
+        transaction.replaceOrderedItemListItems(collectionId: Namespaces.OrderedItemList.CloudRecentStickers, items: recents([files[0], files[25], files[42]]))
+        let gifs = attachments.enumerated().filter { $0.element.file.hasPrefix("animation") }.map { index, item in
+            file(Int64(9200 + index), item.file.hasSuffix("gif") ? "image/gif" : "video/mp4", space: Namespaces.Media.CloudFile, resource: Int64(9000 + index), [.FileName(fileName: item.file), .Animated, .ImageSize(size: PixelDimensions(width: item.width, height: item.height)),
+                 .Video(duration: 2, size: PixelDimensions(width: item.width, height: item.height), flags: [], preloadSize: nil, coverTime: nil, videoCodec: nil)])
+        }
+        transaction.replaceOrderedItemListItems(collectionId: Namespaces.OrderedItemList.CloudRecentGifs, items: recents(gifs))
     }
 
     static func user(_ id: Int64, _ name: String, phone: String? = nil, username: String? = nil, online: Bool = false, photo: Int64? = nil) -> (peer: TelegramUser, online: Bool) {

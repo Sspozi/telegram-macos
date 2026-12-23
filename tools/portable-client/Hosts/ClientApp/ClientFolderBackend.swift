@@ -4,7 +4,14 @@ import Postbox
 import SwiftSignalKit
 import TelegramCore
 
+typealias AppDataSignal = Signal<LoomAppDataUpdate, NoError>
+
 struct LoomAppDataAccountHooks {
+    typealias GifMedia = (file: (String) -> TelegramMediaFile?, bind: (String, [String: TelegramMediaFile], Bool) -> Void, request: (String, Disposable?) -> Void, restriction: () -> (Int32, Bool)?)
+
+    var stickerName: (TelegramMediaFile) -> String = { _ in "" }
+    var gifMedia: (LoomCall) -> GifMedia? = { _ in nil }
+    var stickerBrowser: (LoomCall) -> LoomStickerBrowser? = { _ in nil }
     var foldersHost: () -> FoldersHost? = { nil }
     var storeFolder: (TelegramEngine, ChatListFilter) -> Signal<Never, RequestUpdateChatListFilterError> = { _, _ in .complete() }
     var folderSharing: (TelegramEngine) -> any LoomFolderSharingRequests
@@ -30,6 +37,14 @@ final class LoomAppDataAccountBackend {
 }
 
 struct LoomAppDataRecords {
+    static func stickerPackThumbnail(_ info: StickerPackCollectionInfo, topItem: StickerPackItem?, preview: Bool = false) -> TelegramMediaFile? {
+        guard let thumbnail = info.thumbnail else { return topItem?.file._parse() }
+        let isVideo = thumbnail.typeHint == .video
+        return TelegramMediaFile(fileId: MediaId(namespace: 0, id: info.id.id), partialReference: nil, resource: thumbnail.resource, previewRepresentations: [thumbnail], videoThumbnails: [], immediateThumbnailData: preview ? info.immediateThumbnailData : nil,
+                                 mimeType: isVideo ? "video/webm" : "application/x-tgsticker", size: nil,
+                                 attributes: [.FileName(fileName: isVideo ? "sticker.webm" : "sticker.tgs"), .Sticker(displayText: "", packReference: .id(id: info.id.id, accessHash: info.accessHash), maskData: nil)], alternativeRepresentations: [])
+    }
+
     let accountPeerId: PeerId
     let avatarName: (PeerId) -> String
     let entityRecords: ([MessageTextEntity], [MediaId: Media]) -> Value
@@ -61,6 +76,8 @@ extension LoomAppDataUpdate {
 }
 
 extension Value {
+    static func optionalString(_ text: String?) -> Value { text.map(Value.string) ?? .null }
+
     static func peerKey(_ id: PeerId) -> Value { .string(String(id.toInt64())) }
 }
 

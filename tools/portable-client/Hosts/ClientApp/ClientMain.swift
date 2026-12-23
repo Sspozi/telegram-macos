@@ -358,18 +358,30 @@ final class ClientMain {
     }
 
     private func togglePanel() {
+        guard let place else { return }
         let opens = app.window?.value("panel").isTruthy != true
         if opens, entertainment == nil {
-            entertainment = try? ClientEntertainment(app, account: account, engine: engine, media: media) { [weak self] text, file in
+            entertainment = try? ClientEntertainment(app, account: account, engine: engine, media: media, avatars: avatars, actions: ClientEntertainment.Actions(insert: { [weak self] text, file in
                 guard let self else { return }
                 composer.insert(text, file)
                 app.show(["draft": .string(composer.input.string)])
                 keepDraft()
-            }
+            }, send: { [weak self] in self?.post($0, silent: $1, pack: $2) }, save: { [weak self] in
+                if let source = self?.media.source($0) { self?.saver.saveAs(source) }
+            }))
             app.place(entertainment?.screen, ClientEntertainment.name)
         }
-        entertainment?.show(isSelf: place?.peerId == account.peerId, isDark: app.window?.type.palette.isDark == true)
+        if opens { entertainment?.show(place, isSelf: place.peerId == account.peerId, isDark: app.window?.type.palette.isDark == true) } else { entertainment?.hide() }
         app.show(["panel": .bool(opens)])
+    }
+
+    private func post(_ file: TelegramMediaFile, silent: Bool, pack: ItemCollectionId?) {
+        guard let place, let history else { return }
+        let reply = drafts[place]?.edit == nil ? drafts[place]?.reply?.id : nil
+        history.send([.message(text: "", attributes: silent ? [NotificationInfoMessageAttribute(flags: .muted)] : [], inlineStickers: [:], mediaReference: .standalone(media: file), threadId: place.threadId,
+                               replyToMessageId: reply.map { EngineMessageReplySubject(messageId: $0, quote: nil, innerSubject: nil) }, replyToStoryId: nil, localGroupingKey: nil, correlationId: nil, bubbleUpEmojiOrStickersets: pack.map { [$0] } ?? [])])
+        if reply != nil { draft { $0.reply = nil } }
+        if app.window?.value("panel").isTruthy == true { togglePanel() }
     }
 
     private func keepDraft() {

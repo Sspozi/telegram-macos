@@ -224,6 +224,17 @@ final class ClientMedia {
 
     func teach(_ file: TelegramMediaFile) { if customs[file.fileId.id] == nil { learn(file.fileId.id, file) } }
 
+    func source(_ file: TelegramMediaFile) -> DownloadSource? { source(item(file) { standalone($0, $1) }) }
+
+    func tile(_ file: TelegramMediaFile, _ canvas: Canvas, _ rect: CGRect) -> Bool {
+        teach(file)
+        guard let item = customs[file.fileId.id] else { return false }
+        let scale = max(rect.width / item.size.width, rect.height / item.size.height), size = CGSize(width: item.size.width * scale, height: item.size.height * scale)
+        var isDrawn = false
+        canvas.clipping(rect, Radii()) { isDrawn = draw(item, $0, CGRect(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2, width: size.width, height: size.height)) }
+        return isDrawn
+    }
+
     private func learn(_ id: Int64, _ file: TelegramMediaFile) { customs[id] = item(file) { standalone($0, $1) } }
 
     private func resolve() {

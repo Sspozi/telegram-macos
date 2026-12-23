@@ -82,6 +82,7 @@ APP = {
     "Folders/ChatListFilterMatching.swift": PACKAGES / "TelegramUtils/Sources/TelegramUtils/ChatListFilterMatching.swift",
     **{f"Emoji/{name}.swift": PACKAGES / f"EntertainmentUI/Sources/EntertainmentUI/{name}.swift" for name in ("EmojiesFrame", "EmojiesItemStore")},
     "Emoji/EmojiOrderingTable.swift": PACKAGES / "TelegramHelpers/Sources/TelegramHelpers/EmojiData/EmojiOrderingTable.swift",
+    **{f"Stickers/{name}.swift": PACKAGES / f"TelegramCoreBackend/Sources/TelegramCoreBackend/{name}.swift" for name in ("LoomAppDataAnimations", "LoomStickerBrowser")},
     "Emoji/RecentUsedEmoji.swift": PACKAGES / "InAppSettings/Sources/InAppSettings/RecentUsedEmoji.swift",
     "TonAmountFormat.swift": PACKAGES / "CurrencyFormat/Sources/CurrencyFormat/TonAmountFormat.swift",
     **{f"{name}.swift": PACKAGES / f"FoundationUtils/Sources/FoundationUtils/{name}.swift" for name in ("DateAndTextExtensions", "LoginCodes")},
