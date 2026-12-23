@@ -65,7 +65,7 @@ final class ClientLibraries: ScreenLibraries {
             self?.app?.choose(arguments.count > 1 ? arguments[1].asList ?? [] : []) { call.send(arguments.first?.asString ?? "", [$0]) }
         }
         result.implementAction("ui.focus") { [weak self] arguments, _ in
-            self?.screen?.focus(on: text(arguments, 0), selectAll: flag(arguments, 1))
+            self?.screen?.wantFocus(text(arguments, 0), selectAll: flag(arguments, 1))
         }
         result.implementAction("ui.shake") { [weak self] arguments, _ in
             self?.screen?.focus(on: text(arguments, 0), selectAll: true)

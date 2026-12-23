@@ -371,7 +371,7 @@ final class ClientMain {
             }))
             app.place(entertainment?.screen, ClientEntertainment.name)
         }
-        if opens { entertainment?.show(place, isSelf: place.peerId == account.peerId, isDark: app.window?.type.palette.isDark == true) } else { entertainment?.hide() }
+        if opens { entertainment?.show(place, isSelf: place.peerId == account.peerId, palette: app.window?.type.palette) } else { entertainment?.hide() }
         app.show(["panel": .bool(opens)])
     }
 
@@ -446,6 +446,7 @@ final class ClientMain {
         case "searchClosed": search = nil
         case "attach": attach()
         case "panel": togglePanel()
+        case "panelEscape": if entertainment?.escape() != true { togglePanel() }
         case "dropped": attach((arguments.first?.asList ?? []).compactMap { $0.asString.map { URL(fileURLWithPath: $0) } })
         case "fileRemoved": if let place, let id = Int64(value) { attachments.remove(id, from: place) }
         case "typing":

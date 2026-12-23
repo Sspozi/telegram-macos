@@ -20,10 +20,16 @@ final class ClientGrid {
     func attach(_ screen: Screen) {
         self.screen = screen
         screen.settled = { [weak self] in self?.settle() ?? false }
+        Self.watch(screen, field: "search")
+    }
+
+    static func watch(_ screen: Screen, field id: String) {
+        var isFocused = false
         screen.onFieldSync = { [weak screen] field, moved in
-            guard moved, let screen else { return }
-            let focused = field?.element?.style.id == "search"
-            if screen.value("searchFocused").isTruthy != focused { _ = screen.send("searchFocus", [.bool(focused), .bool(focused)]) }
+            let focused = field?.element?.style.id == id
+            guard moved, focused != isFocused else { return }
+            isFocused = focused
+            _ = screen?.send("searchFocus", [.bool(focused), .bool(focused)])
         }
     }
 

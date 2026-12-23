@@ -117,7 +117,7 @@ enum ClientSample {
             let id = ItemCollectionId(namespace: space, id: number), reference = StickerPackReference.id(id: number, accessHash: 0)
             let info = StickerPackCollectionInfo(id: id, flags: [], accessHash: 0, title: title, shortName: "sample\(number)", thumbnail: nil, thumbnailFileId: nil, immediateThumbnailData: nil, hash: 1, count: Int32(count))
             let items = (0 ..< count).map { index -> ItemCollectionItem in
-                let look = looks[(index + Int(number)) % looks.count], key = number * 1000 + Int64(index)
+                let look = number == 24 ? looks[3] : looks[(index + Int(number)) % 3], key = number * 1000 + Int64(index)
                 let media = file(key, look.type, space: Namespaces.Media.CloudFile, resource: look.file, [.FileName(fileName: "sticker"), attribute(look.emoji, reference), .ImageSize(size: PixelDimensions(width: 512, height: 512))])
                 return StickerPackItem(index: ItemCollectionItemIndex(index: Int32(index), id: key), file: media, indexKeys: [MemoryBuffer(data: Data(look.emoji.utf8))])
             }
@@ -132,6 +132,8 @@ enum ClientSample {
         let files = stickers.flatMap(\.2).compactMap { ($0 as? StickerPackItem)?.file._parse() }
         func recents(_ files: [TelegramMediaFile]) -> [OrderedItemListEntry] { files.compactMap { file in CodableEntry(RecentMediaItem(file)).map { OrderedItemListEntry(id: RecentMediaItemId(file.fileId).rawValue, contents: $0) } } }
         transaction.replaceOrderedItemListItems(collectionId: Namespaces.OrderedItemList.CloudRecentStickers, items: recents([files[0], files[25], files[42]]))
+        let favorites = [files[2], files[41]].compactMap { file in CodableEntry(SavedStickerItem(file: file, stringRepresentations: [])).map { OrderedItemListEntry(id: RecentMediaItemId(file.fileId).rawValue, contents: $0) } }
+        transaction.replaceOrderedItemListItems(collectionId: Namespaces.OrderedItemList.CloudSavedStickers, items: favorites)
         let gifs = attachments.enumerated().filter { $0.element.file.hasPrefix("animation") }.map { index, item in
             file(Int64(9200 + index), item.file.hasSuffix("gif") ? "image/gif" : "video/mp4", space: Namespaces.Media.CloudFile, resource: Int64(9000 + index), [.FileName(fileName: item.file), .Animated, .ImageSize(size: PixelDimensions(width: item.width, height: item.height)),
                  .Video(duration: 2, size: PixelDimensions(width: item.width, height: item.height), flags: [], preloadSize: nil, coverTime: nil, videoCodec: nil)])

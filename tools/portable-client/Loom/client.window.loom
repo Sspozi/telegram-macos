@@ -60,7 +60,7 @@ func leaveSearch() {
 
 on escape() {
     if panel && menu == nil && dialog == nil && modal == nil {
-        emit("panel")
+        emit("panelEscape")
         return
     }
     if dialog != nil {

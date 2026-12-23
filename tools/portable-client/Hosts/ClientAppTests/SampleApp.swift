@@ -106,6 +106,20 @@ final class SampleApp {
         if let center = find(name)?.center { press(center, button) }
     }
 
+    private func spot(_ name: String, tab: String) -> CGPoint? {
+        let panel = app.screens[ClientEntertainment.name]
+        guard let area = Self.find("screen:" + ClientEntertainment.name, app.window), let page = Self.find("page." + tab, panel), let found = Self.find(name, panel?.embedded?("entertainment.page:" + tab)) else { return nil }
+        return CGPoint(x: area.center.x - area.element.frame.width / 2 + page.center.x - page.element.frame.width / 2 + found.center.x,
+                       y: area.center.y - area.element.frame.height / 2 + page.center.y - page.element.frame.height / 2 + found.center.y)
+    }
+
+    func panel(_ tab: String) -> Screen? { app.screens[ClientEntertainment.name]?.embedded?("entertainment.page:" + tab) }
+
+    func tap(_ name: String, tab: String, button: UInt32 = 0) throws {
+        try settle("\(name) in \(tab)") { spot(name, tab: tab) != nil }
+        if let point = spot(name, tab: tab) { press(point, button) }
+    }
+
     func pick(_ item: String) throws {
         try settle(item) { Self.find(item, app.window) != nil }
         if let center = Self.find(item, app.window)?.center { press(center) }

@@ -59,6 +59,7 @@ final class ClientEmoji {
         (self.account, self.engine, self.media, self.insert) = (account, engine, media, insert)
         sample = app.sample
         screen = try app.screen("entertainment.emojies", background: "clear", state: ["width": 350], libraries: { [weak self] libraries in self?.bind(libraries) })
+        ClientGrid.watch(screen, field: "searchField")
         screen.draw { [weak self] name, canvas, rect in self?.draw(name, canvas, rect) ?? false }
     }
 
