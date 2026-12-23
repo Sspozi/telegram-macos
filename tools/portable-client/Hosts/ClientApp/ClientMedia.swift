@@ -222,6 +222,8 @@ final class ClientMedia {
         return customs[id]
     }
 
+    func teach(_ file: TelegramMediaFile) { if customs[file.fileId.id] == nil { learn(file.fileId.id, file) } }
+
     private func learn(_ id: Int64, _ file: TelegramMediaFile) { customs[id] = item(file) { standalone($0, $1) } }
 
     private func resolve() {

@@ -57,6 +57,7 @@ final class ClientMain {
     private let selfPeer = MetaDisposable()
     private var selfAvatarName = ""
     private var drawerScreen: Screen?
+    private var entertainment: ClientEntertainment?
     private let drawerTick = ValuePromise<Int>(0, ignoreRepeated: false)
     private lazy var saver = FileSaver(media.downloads) { [weak self] in self?.saved($0) }
 
@@ -356,6 +357,21 @@ final class ClientMain {
         app.show(["draft": .string(draft.input.string), "quote": accessory])
     }
 
+    private func togglePanel() {
+        let opens = app.window?.value("panel").isTruthy != true
+        if opens, entertainment == nil {
+            entertainment = try? ClientEntertainment(app, account: account, engine: engine, media: media) { [weak self] text, file in
+                guard let self else { return }
+                composer.insert(text, file)
+                app.show(["draft": .string(composer.input.string)])
+                keepDraft()
+            }
+            app.place(entertainment?.screen, ClientEntertainment.name)
+        }
+        entertainment?.show(isSelf: place?.peerId == account.peerId, isDark: app.window?.type.palette.isDark == true)
+        app.show(["panel": .bool(opens)])
+    }
+
     private func keepDraft() {
         if let place { drafts[place, default: Draft()].input = composer.input }
     }
@@ -417,6 +433,7 @@ final class ClientMain {
         case "search": find(value)
         case "searchClosed": search = nil
         case "attach": attach()
+        case "panel": togglePanel()
         case "dropped": attach((arguments.first?.asList ?? []).compactMap { $0.asString.map { URL(fileURLWithPath: $0) } })
         case "fileRemoved": if let place, let id = Int64(value) { attachments.remove(id, from: place) }
         case "typing":

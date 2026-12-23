@@ -80,10 +80,13 @@ APP = {
     "Folders/FolderIcons.swift": PACKAGES / "LocalAnimations/Sources/LocalAnimations/FolderIcons.swift",
     "Folders/ChatListFilterBadgeCounts.swift": PACKAGES / "InAppSettings/Sources/InAppSettings/ChatListFilterBadgeCounts.swift",
     "Folders/ChatListFilterMatching.swift": PACKAGES / "TelegramUtils/Sources/TelegramUtils/ChatListFilterMatching.swift",
+    **{f"Emoji/{name}.swift": PACKAGES / f"EntertainmentUI/Sources/EntertainmentUI/{name}.swift" for name in ("EmojiesFrame", "EmojiesItemStore")},
+    "Emoji/EmojiOrderingTable.swift": PACKAGES / "TelegramHelpers/Sources/TelegramHelpers/EmojiData/EmojiOrderingTable.swift",
+    "Emoji/RecentUsedEmoji.swift": PACKAGES / "InAppSettings/Sources/InAppSettings/RecentUsedEmoji.swift",
     "TonAmountFormat.swift": PACKAGES / "CurrencyFormat/Sources/CurrencyFormat/TonAmountFormat.swift",
     **{f"{name}.swift": PACKAGES / f"FoundationUtils/Sources/FoundationUtils/{name}.swift" for name in ("DateAndTextExtensions", "LoginCodes")},
 }
-APP_IMPORTS = re.compile(r"^import (?:AuthenticationServices|InAppSettings|InputDataUI|Localization|Strings|TelegramHelpers|TelegramUtils|ThemeSettings)\n", re.M)
+APP_IMPORTS = re.compile(r"^import (?:AuthenticationServices|InAppSettings|InlineStickerLayer|InputDataUI|Localization|Strings|TelegramHelpers|TelegramUtils|ThemeSettings)\n", re.M)
 
 AUTH = "packages/AuthUI/Sources/AuthUI/Loom"
 LINKED = files.links(REPO, REPO) | files.links(IOS, IOS) if sys.platform == "win32" else frozenset()
@@ -96,6 +99,7 @@ DOCUMENTS = {
     **{f"contacts.{name}": "packages/ChatListUI/Sources/ChatListUI/Loom" for name in ("list", "add")},
     "chat.service.presentation": "packages/ChatMessageContent/Sources/ChatMessageContent/Loom",
     "chat.call.presentation": "packages/ChatCompactRows/Sources/ChatCompactRows/Loom",
+    **{f"entertainment.{name}": "packages/EntertainmentUI/Sources/EntertainmentUI/Loom" for name in ("panel", "emojies", "stickers", "gifs")},
     **{name: "packages/SettingsUI/Sources/SettingsUI/Loom" for name in "settings.root settings.general settings.litemode settings.shortcuts settings.appearance settings.skins settings.language stickers.installed settings.privacy settings.privacy.selective settings.privacy.exceptions settings.twostep settings.twostep.entry settings.twostep.reset settings.sessions settings.blocked settings.notifications settings.reactionnotifications settings.notificationcategory settings.notificationexception settings.notificationsound sessions.session proxy.list proxy.edit".split()},
     "settings.data_storage": "packages/DataUsageUI/Sources/DataUsageUI/Loom",
     **{name: "packages/FeatureScreensUI/Sources/FeatureScreensUI/Loom" for name in "calendar.picker settings.folders settings.folders.folder settings.folders.icon sidebar.folder.actions".split()},

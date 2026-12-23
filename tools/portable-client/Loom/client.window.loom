@@ -13,6 +13,7 @@ state menuAt = ["x": 0, "y": 0]
 state quote = nil
 state attached = []
 state attachedLast = ""
+state panel = false
 state forwarding = ""
 state searching = false
 state folders = false
@@ -35,6 +36,7 @@ state viewport = ["width": 900, "height": 640]
 func menuLeft() = max(8, min(menuAt.x, viewport.width - 248))
 func menuHeight() = min(reduce(menu, 12, (sum, item) => sum + (item.separator == true ? 5 : 28)), viewport.height - 16)
 func menuTop() = max(8, min(menuAt.y, viewport.height - menuHeight() - 8))
+func panelHeight() = min(max(viewport.height - 250, 300), 550)
 func covered() = menu != nil || dialog != nil || modal != nil || drawer || settingsLayer
 func forwards() = quote != nil && quote.forward == true
 func files() = quote != nil && quote.edit == true ? [] : attached
@@ -57,6 +59,10 @@ func leaveSearch() {
 }
 
 on escape() {
+    if panel && menu == nil && dialog == nil && modal == nil {
+        emit("panel")
+        return
+    }
     if dialog != nil {
         emit("answered", "cancel")
     } else if menu != nil {
@@ -309,6 +315,8 @@ ZStack(alignment: .topLeading) {
                                 .accessibility(l10n("Messages.Placeholder.SentMessage")).id("draft")
                                 .onChange { emit("typing", draft) }.onTap { submit() }
                         }.padding(h: 6, v: 2).fillWidth().background("surface").cornerRadius(16)
+                        IconAction(image: "icon.chatEntertainment", size: 32).cornerRadius(16, curve: "circular").hoverColor("track").accessibility(l10n("VoiceOver.Common.Emoji"), role: "button").id("entertainment")
+                            .onTap { emit("panel") }
                         IconAction(image: "icon.chatSendMessage", size: 32, enabled: canSend()).cornerRadius(16, curve: "circular").hoverColor("track").accessibility(l10n("Modal.Send"), role: "button").id("send")
                             .onTap { submit() }
                     }.padding(h: 14, v: 10).fillWidth().id("composer")
@@ -325,6 +333,12 @@ ZStack(alignment: .topLeading) {
                     Label(text: notice, tone: "secondary").textAlign(.center).frame(maxWidth: 420)
                 }
             }
+        }.fillWidth().fillHeight()
+    }
+    if panel {
+        ZStack(alignment: .bottomTrailing) {
+            Rect().fill(.clear).fillWidth().fillHeight().id("panel-outside").onTap { emit("panel") }
+            Media("screen:entertainment").frame(width: 350, height: panelHeight()).cornerRadius(18).margin(trailing: 10, bottom: 58).id("panel")
         }.fillWidth().fillHeight()
     }
     if settingsLayer {

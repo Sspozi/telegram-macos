@@ -37,6 +37,14 @@ final class ClientComposer: FieldEditing {
         changed()
     }
 
+    func insert(_ text: String, _ file: TelegramMediaFile?) {
+        let added = NSMutableAttributedString(string: text)
+        if let file {
+            added.addAttribute(TextInputAttributes.customEmoji, value: TextInputTextCustomEmojiAttribute(fileId: file.fileId.id, file: file, emoji: text), range: NSRange(location: 0, length: added.length))
+        }
+        editor.replaceText(in: editor.selectedRange(), with: added)
+    }
+
     var canUndo: Bool { editor.canUndo }
     var canRedo: Bool { editor.canRedo }
 
